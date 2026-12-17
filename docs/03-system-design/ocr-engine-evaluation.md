@@ -1,91 +1,108 @@
-# Solvexa – OCR Engine Evaluation
+# Solvexa – OCR Engine Evaluation and Benchmark Plan
 
 ## 1. Objective
 
-Evaluate OCR technologies for extracting question statements and answer options from Android camera frames and Windows screenshots.
+Evaluate OCR engines for English question extraction from Windows screenshots and Android camera frames.
 
-## 2. Candidate Technologies
+## 2. Language Scope
 
-### 2.1 PaddleOCR
-- Deep-learning-based OCR framework.
-- Supports text detection and recognition.
-- Suitable for backend image processing.
-- Requires benchmarking for deployment size and inference speed.
+Initial release: English only.
 
-### 2.2 Google ML Kit
-- Provides on-device text recognition capabilities.
-- Suitable for Android integration.
-- Reduces dependence on sending every image to a remote OCR service.
-- Platform and language support must be checked against the selected API.
+## 3. Candidate Engines
 
-### 2.3 Tesseract OCR
-- Open-source OCR engine.
-- Supports multiple trained language models.
-- Can be deployed locally.
-- Requires image preprocessing for challenging visual inputs.
+- PaddleOCR – Backend and Windows candidate.
+- Google ML Kit – Android on-device candidate.
+- Tesseract OCR – Open-source baseline.
 
-## 3. Evaluation Criteria
+## 4. Benchmark Dataset
 
-| Criterion | Evaluation Method |
-|---|---|
-| Text accuracy | CER and WER |
-| Question extraction | Correct question and option recovery |
-| Processing speed | Average and p95 latency |
-| Resource usage | CPU and memory |
-| Image quality tolerance | Test different resolutions and lighting |
-| Language support | Evaluate selected language datasets |
-| Deployment | Integration complexity |
-| Licensing | Review applicable licences |
+Prepare 150 labelled images.
 
-## 4. Proposed Testing Dataset
+| Category | Dataset Size |
+|---|---:|
+| Windows screenshots | 50 |
+| Android camera images | 50 |
+| Difficult visual inputs | 50 |
+| Total | 150 |
 
-Prepare a labelled dataset containing:
-- Clear printed questions.
-- Questions with multiple answer options.
-- Low-resolution screenshots.
-- Blurred camera images.
-- Different font sizes.
-- Multi-column question layouts.
-- Images with distracting background content.
+Each image must have manually verified ground-truth text.
 
-Each image should have manually verified ground-truth text.
+## 5. Benchmark Conditions
 
-## 5. Evaluation Metrics
+All candidate engines must process the same applicable images.
+
+Record:
+- Engine and model version.
+- Input image resolution.
+- Preprocessing configuration.
+- Hardware and operating environment.
+- Processing time.
+- Extracted text.
+- Bounding boxes, where available.
+- Memory consumption.
+
+## 6. Evaluation Metrics
 
 ### Character Error Rate
 
-CER measures character-level transcription errors.
-
-CER = (Substitutions + Deletions + Insertions) / Total Ground-Truth Characters
+CER = (S + D + I) / N
 
 ### Word Error Rate
 
-WER measures word-level transcription errors.
+WER = (S + D + I) / N
 
-WER = (Substitutions + Deletions + Insertions) / Total Ground-Truth Words
+Where:
+- S = Substitutions.
+- D = Deletions.
+- I = Insertions.
+- N = Number of characters or words in ground truth.
 
-### Question Extraction Accuracy
+### Additional Metrics
 
-Measure the proportion of test questions for which the question statement and relevant answer options are correctly extracted.
+- Question extraction accuracy.
+- Answer-option extraction accuracy.
+- Numerical and mathematical symbol accuracy.
+- Median processing latency.
+- 95th-percentile processing latency.
+- CPU and memory consumption.
 
-### Latency
+## 7. Benchmark Result Template
 
-Record:
-- Average processing time.
-- Median processing time.
-- 95th-percentile processing time.
+| Engine | Dataset | CER | WER | Extraction Accuracy | Median Latency | p95 Latency |
+|---|---|---|---|---|---|---|
+| PaddleOCR | Windows | Pending | Pending | Pending | Pending | Pending |
+| PaddleOCR | Android | Pending | Pending | Pending | Pending | Pending |
+| ML Kit | Android | Pending | Pending | Pending | Pending | Pending |
+| Tesseract | Windows | Pending | Pending | Pending | Pending | Pending |
+| Tesseract | Android | Pending | Pending | Pending | Pending | Pending |
 
-## 6. Preliminary Selection Strategy
+Not all engines need to be tested on every platform. Platform-incompatible combinations should be marked N/A.
 
-- Evaluate ML Kit for Android on-device recognition.
-- Evaluate PaddleOCR for backend processing.
-- Include Tesseract as a comparison baseline.
-- Evaluate whether one shared OCR engine is sufficient across both platforms.
+## 8. Selection Criteria
 
-## 7. Final Selection
+The selected engine should:
+1. Extract question statements accurately.
+2. Preserve answer options and their ordering.
+3. Recognize numbers and mathematical symbols reliably.
+4. Operate within acceptable latency.
+5. Avoid excessive CPU and memory consumption.
+6. Support the intended platform and deployment model.
 
-The final OCR engine will be selected only after benchmarking on the same labelled dataset under comparable conditions.
+## 9. Proposed Architecture
 
-## 8. Decision Status
+Use an OCR adapter interface so that different engines can be integrated without changing the downstream question-processing pipeline.
 
-Research and evaluation planned. No final OCR engine selected.
+Normalize results into a common schema containing:
+- Extracted text.
+- Text blocks and bounding boxes.
+- Recognition confidence, where available.
+- Processing metadata.
+- Error information.
+
+## 10. Final Selection
+
+No OCR engine is finalized until benchmark results have been collected and reviewed.
+
+## 11. Document Status
+
+Benchmark methodology defined. Dataset preparation and prototype implementation pending.
